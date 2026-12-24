@@ -6,6 +6,7 @@ const items = [
   ["/matches", "Matches"],
   ["/teams", "Teams"],
   ["/analysis", "Analysis"],
+  ["/team-goals", "Goal Trends"],
 ];
 
 export default function SiteNav() {
