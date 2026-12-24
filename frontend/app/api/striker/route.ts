@@ -53,11 +53,11 @@ export async function GET() {
 
   try {
     const [standingsRaw, goalsRaw, assistsRaw, xgRaw, teamStatsRaw, squadRaw] = await Promise.all([
-      striker("get_standings", { league: "soccer", season: SEASON }),
-      striker("get_leaders", { league: "soccer", stat: "goals", season: SEASON, stage: "league", limit: 10 }),
-      striker("get_leaders", { league: "soccer", stat: "assists", season: SEASON, stage: "league", limit: 10 }),
-      striker("get_leaders", { league: "soccer", stat: "xg", season: SEASON, stage: "league", limit: 10 }),
-      striker("get_team_stats", { league: "soccer", season: SEASON }),
+      striker("get_standings", { season: SEASON }),
+      striker("get_leaders", { stat: "goals", season: SEASON, stage: "league", limit: 10 }),
+      striker("get_leaders", { stat: "assists", season: SEASON, stage: "league", limit: 10 }),
+      striker("get_leaders", { stat: "xg", season: SEASON, stage: "league", limit: 10 }),
+      striker("get_team_stats", { season: SEASON }),
       striker("get_squad", { league: "soccer" }),
     ]);
 
