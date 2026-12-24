@@ -1,113 +1,95 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import Link from "next/link";
 
-type TeamRow = {
-  position: number;
-  team: { id: number; name: string };
-  playedGames: number;
-  won: number;
-  draw: number;
-  lost: number;
-  points: number;
-  goalsFor: number;
-  goalsAgainst: number;
-  goalDifference: number;
+type Leader = {
+  rank: number; player_id: string; name: string; position?: string;
+  team?: string; games?: number; minutes?: number; value?: number; per90?: number;
 };
-type Match = {
-  id: number;
-  utcDate: string;
-  status: string;
-  homeTeam: { name: string };
-  awayTeam: { name: string };
-  score: { fullTime: { home: number | null; away: number | null } };
+type TeamStat = {
+  team_id: string; abbrev: string; display_name: string; games: number;
+  goals_for?: number | null; goals_against?: number | null;
+  xg_for?: number | null; xg_against?: number | null;
+  shots_for?: number | null; shots_against?: number | null;
+  shots_on_target_for?: number | null; shots_on_target_against?: number | null;
+  possession_pct?: number | null; pass_accuracy_pct?: number | null;
+  passes?: number | null; corners?: number | null; fouls?: number | null;
+  yellow_cards?: number | null; red_cards_total?: number | null;
+  tackles?: number | null; interceptions?: number | null;
+  clean_sheets?: number | null; failed_to_score?: number | null;
+};
+type Player = {
+  player_id: string; name: string; position?: string; jersey?: string;
+  age?: number; citizenship?: string; team?: string; appearances?: number;
+};
+type Data = {
+  provider: string; competition: string; season: string; fetchedAt: string;
+  sourceUpdatedAt?: { standings?: string | null; squad?: string | null };
+  standings: Array<{rank:number;display_name:string;abbrev:string;played:number;points:number;goal_diff:number;form?:string}>;
+  leaders: {goals:Leader[];assists:Leader[];xg:Leader[]};
+  teams: TeamStat[]; squad: Player[];
+  counts: Record<string,number>;
+  cacheHours: number;
+  notes: {xg:string;teamStats:string;squad:string};
 };
 
-function StatCard({ label, value, detail }: { label: string; value: string; detail: string }) {
-  return <article className="panel analysis-stat"><span className="muted">{label}</span><strong>{value}</strong><small className="muted">{detail}</small></article>;
+function number(value:number|null|undefined,digits=1){return value==null?"—":value.toFixed(digits)}
+function LeaderTable({title,rows,unit}:{title:string;rows:Leader[];unit:string}){
+  return <section className="panel striker-panel">
+    <div className="team-section-heading"><div><p className="eyebrow">PLAYER LEADERS</p><h2>{title}</h2></div><span className="muted">Top {rows.length}</span></div>
+    {rows.length?<div className="table-wrap"><table className="table striker-table"><thead><tr><th>#</th><th>Player</th><th>Club</th><th>Apps</th><th>{unit}</th><th>Per 90</th></tr></thead><tbody>{rows.map(p=><tr key={p.player_id}><td>{p.rank}</td><td><b>{p.name}</b><small className="striker-sub">{p.position||"—"}</small></td><td>{p.team||"—"}</td><td>{p.games??"—"}</td><td><b>{number(p.value,2)}</b></td><td>{number(p.per90,2)}</td></tr>)}</tbody></table></div>:<p className="muted">No rows returned for this season.</p>}
+  </section>
 }
 
-export default function AnalysisPage() {
-  const [teams, setTeams] = useState<TeamRow[]>([]);
-  const [matches, setMatches] = useState<Match[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
+export default function AnalysisPage(){
+  const [data,setData]=useState<Data|null>(null);
+  const [loading,setLoading]=useState(true);
+  const [error,setError]=useState("");
+  const [query,setQuery]=useState("");
+  const [teamSort,setTeamSort]=useState<"xg_for"|"goals_for"|"possession_pct"|"shots_for">("xg_for");
 
-  useEffect(() => {
-    fetch("/api/football-data")
-      .then(async (response) => {
-        const data = await response.json();
-        if (!response.ok) throw new Error(data.error || "Data unavailable");
-        setTeams(data.standings || []);
-        setMatches(data.matches || []);
-      })
-      .catch((cause) => setError(cause instanceof Error ? cause.message : "Unable to load analysis"))
-      .finally(() => setLoading(false));
-  }, []);
+  useEffect(()=>{
+    fetch("/api/striker")
+      .then(async r=>{const d=await r.json();if(!r.ok)throw new Error(d.error||"StrikerAPI data unavailable");setData(d)})
+      .catch(e=>setError(e instanceof Error?e.message:"Unable to load analytics"))
+      .finally(()=>setLoading(false));
+  },[]);
 
-  const leaders = useMemo(() => {
-    if (!teams.length) return null;
-    const byGoals = [...teams].sort((a, b) => b.goalsFor - a.goalsFor)[0];
-    const byDefense = [...teams].sort((a, b) => {
-      const rateA = a.playedGames ? a.goalsAgainst / a.playedGames : Infinity;
-      const rateB = b.playedGames ? b.goalsAgainst / b.playedGames : Infinity;
-      return rateA - rateB;
-    })[0];
-    const byDifference = [...teams].sort((a, b) => b.goalDifference - a.goalDifference)[0];
-    return { top: teams[0], byGoals, byDefense, byDifference };
-  }, [teams]);
-
-  const recentResults = useMemo(
-    () => matches.filter((match) => ["FINISHED", "AWARDED"].includes(match.status))
-      .sort((a, b) => new Date(b.utcDate).getTime() - new Date(a.utcDate).getTime()),
-    [matches],
-  );
-  const maxPoints = Math.max(1, ...teams.map((team) => team.points));
-  const maxGoals = Math.max(1, ...teams.map((team) => team.goalsFor));
+  const players=useMemo(()=>data?.squad.filter(p=>[p.name,p.team,p.position].join(" ").toLowerCase().includes(query.toLowerCase()))??[],[data,query]);
+  const sortedTeams=useMemo(()=>[...(data?.teams??[])].sort((a,b)=>(b[teamSort]??-Infinity)-(a[teamSort]??-Infinity)),[data,teamSort]);
 
   return <main className="shell page-shell">
-    <div className="page-heading">
-      <p className="eyebrow">PERFORMANCE</p>
-      <h1>Analysis & metrics</h1>
-      <p className="muted">Descriptive analysis calculated from the current league table and match feed.</p>
-    </div>
-    {loading ? <p className="muted">Loading league analysis…</p> : error ? <div className="notice">{error}</div> : !leaders ? <div className="panel empty-panel"><h2>No standings data available</h2><p className="muted">The provider did not return a league table.</p></div> : <>
-      <section className="analysis-stats">
-        <StatCard label="League leader" value={leaders.top.team.name} detail={`${leaders.top.points} points · ${leaders.top.playedGames} played`} />
-        <StatCard label="Most goals scored" value={leaders.byGoals.team.name} detail={`${leaders.byGoals.goalsFor} goals`} />
-        <StatCard label="Best goal difference" value={leaders.byDifference.team.name} detail={`${leaders.byDifference.goalDifference > 0 ? "+" : ""}${leaders.byDifference.goalDifference} goal difference`} />
-        <StatCard label="Fewest goals conceded / game" value={leaders.byDefense.team.name} detail={`${leaders.byDefense.playedGames ? (leaders.byDefense.goalsAgainst / leaders.byDefense.playedGames).toFixed(2) : "—"} per match`} />
+    <div className="page-heading"><p className="eyebrow">PREMIER LEAGUE · PERFORMANCE DATA</p><h1>Analysis & metrics</h1><p className="muted">Player leaders, squad directory and club performance for the 2026/27 season.</p></div>
+    {loading?<div className="panel striker-status">Loading verified season data from StrikerAPI…</div>:error?<div className="notice"><b>StrikerAPI data could not be loaded.</b><p>{error}</p><p className="muted">The API key is kept server-side. Check its value and Production environment in Vercel; do not paste it into this page.</p></div>:!data?<div className="notice">No analytics data returned.</div>:<>
+      <section className="striker-meta panel">
+        <div><span className="eyebrow">DATA SOURCE</span><strong>{data.provider}</strong><small>{data.competition} · Season {data.season}</small></div>
+        <div><span className="eyebrow">DATASET SIZE</span><strong>{data.counts.players??0} players</strong><small>{data.counts.teams??0} team records · {data.counts.standings??0} table rows</small></div>
+        <div><span className="eyebrow">CACHE</span><strong>{data.cacheHours} hours</strong><small>Refresh is cached to protect free credits</small></div>
+        <div><span className="eyebrow">FETCHED</span><strong>{new Date(data.fetchedAt).toLocaleDateString()}</strong><small>{new Date(data.fetchedAt).toLocaleTimeString()}</small></div>
       </section>
 
-      <section className="panel analysis-panel">
-        <div className="team-section-heading"><div><p className="eyebrow">RANKING</p><h2>Points comparison</h2></div><Link className="card-arrow" href="/standings">Full table →</Link></div>
-        <div className="analysis-bars">{teams.map((team) => <div className="analysis-bar-row" key={team.team.id}>
-          <span className="analysis-team-name">{team.position}. {team.team.name}</span>
-          <div className="analysis-bar-track"><div className="analysis-bar-fill" style={{ width: `${(team.points / maxPoints) * 100}%` }} /></div>
-          <strong>{team.points}</strong>
-        </div>)}</div>
+      <section className="striker-leader-grid">
+        <LeaderTable title="Top scorers" rows={data.leaders.goals} unit="Goals"/>
+        <LeaderTable title="Top assists" rows={data.leaders.assists} unit="Assists"/>
+        <LeaderTable title="Expected goals (xG)" rows={data.leaders.xg} unit="xG"/>
       </section>
 
-      <section className="panel analysis-panel">
-        <div className="team-section-heading"><div><p className="eyebrow">ATTACK</p><h2>Goals scored</h2></div><span className="muted">Total league goals by team</span></div>
-        <div className="analysis-bars">{[...teams].sort((a, b) => b.goalsFor - a.goalsFor).map((team) => <div className="analysis-bar-row" key={team.team.id}>
-          <span className="analysis-team-name">{team.team.name}</span>
-          <div className="analysis-bar-track"><div className="analysis-bar-fill analysis-bar-alt" style={{ width: `${(team.goalsFor / maxGoals) * 100}%` }} /></div>
-          <strong>{team.goalsFor}</strong>
-        </div>)}</div>
+      <section className="panel striker-panel">
+        <div className="team-section-heading"><div><p className="eyebrow">CLUB PERFORMANCE</p><h2>Team statistics</h2></div><span className="muted">Per-match averages</span></div>
+        <div className="striker-controls"><label htmlFor="team-sort">Rank clubs by</label><select id="team-sort" value={teamSort} onChange={e=>setTeamSort(e.target.value as typeof teamSort)}><option value="xg_for">xG created</option><option value="goals_for">Goals scored</option><option value="possession_pct">Possession</option><option value="shots_for">Shots</option></select></div>
+        <div className="table-wrap"><table className="table striker-table"><thead><tr><th>Club</th><th>Played</th><th>Goals for</th><th>Goals against</th><th>xG for</th><th>xG against</th><th>Shots</th><th>Possession</th><th>Pass accuracy</th></tr></thead><tbody>{sortedTeams.map(t=><tr key={t.team_id}><td><b>{t.display_name}</b><small className="striker-sub">{t.abbrev}</small></td><td>{t.games}</td><td>{number(t.goals_for)}</td><td>{number(t.goals_against)}</td><td>{number(t.xg_for)}</td><td>{number(t.xg_against)}</td><td>{number(t.shots_for)}</td><td>{t.possession_pct==null?"—":number(t.possession_pct)+"%"}</td><td>{t.pass_accuracy_pct==null?"—":number(t.pass_accuracy_pct)+"%"}</td></tr>)}</tbody></table></div>
+        <p className="striker-note">{data.notes.teamStats}</p>
       </section>
 
-      <section className="panel analysis-panel">
-        <div className="team-section-heading"><div><p className="eyebrow">LATEST DATA</p><h2>Recent results</h2></div><Link className="card-arrow" href="/matches">All matches →</Link></div>
-        {recentResults.length ? <div className="analysis-results">{recentResults.slice(0, 10).map((match) => <div className="analysis-result-row" key={match.id}>
-          <span className="muted">{new Date(match.utcDate).toLocaleDateString(undefined, { day: "numeric", month: "short" })}</span>
-          <span>{match.homeTeam.name}</span>
-          <strong>{match.score.fullTime.home ?? "—"} : {match.score.fullTime.away ?? "—"}</strong>
-          <span>{match.awayTeam.name}</span>
-        </div>)}</div> : <p className="muted">No completed matches are included in the current feed.</p>}
+      <section className="panel striker-panel">
+        <div className="team-section-heading"><div><p className="eyebrow">SQUAD DIRECTORY</p><h2>Premier League players</h2></div><span className="muted">{players.length} shown</span></div>
+        <input className="striker-search" type="search" value={query} onChange={e=>setQuery(e.target.value)} placeholder="Search player, club or position…"/>
+        <div className="table-wrap"><table className="table striker-table"><thead><tr><th>Player</th><th>Club</th><th>Position</th><th>No.</th><th>Age</th><th>Apps</th></tr></thead><tbody>{players.slice(0,100).map(p=><tr key={p.player_id}><td><b>{p.name}</b></td><td>{p.team||"—"}</td><td>{p.position||"—"}</td><td>{p.jersey||"—"}</td><td>{p.age??"—"}</td><td>{p.appearances??"—"}</td></tr>)}</tbody></table></div>
+        {players.length>100&&<p className="striker-note">Showing the first 100 matches. Refine your search to find a specific player.</p>}
+        <p className="striker-note">{data.notes.squad}</p>
       </section>
-      <p className="analysis-footnote">All comparisons use provider-supplied standings and match scores. The current feed is limited to the matches returned by the free provider; it does not include xG, shot data, possession or pressing metrics.</p>
+
+      <p className="analysis-footnote">xG is StrikerAPI's own expected-goals model based on located shots, not an official Premier League statistic. Null values mean the provider has no value for that field; they are not zero. Source: StrikerAPI, season {data.season}.</p>
     </>}
   </main>;
 }
