@@ -13,7 +13,7 @@ async function striker(tool: string, params: Json) {
     method: "POST",
     headers: {
       "content-type": "application/json",
-      "x-api-key": process.env.STRIKERAPI_API_KEY!,
+      "x-api-key": apiKey,
     },
     body: JSON.stringify(params),
     next: { revalidate: CACHE_SECONDS },
@@ -35,11 +35,20 @@ function arrayAt(value: unknown, key: string): unknown[] {
 }
 
 export async function GET() {
-  if (!process.env.STRIKERAPI_API_KEY) {
+  const apiKey = process.env.STRIKERAPI_API_KEY?.trim();
+  if (!apiKey) {
     return NextResponse.json(
       { provider: "StrikerAPI", configured: false, error: "API key is not configured" },
       { status: 503 },
     );
+  }
+  // Reject pasted curl commands or multiline values before they reach fetch headers.
+  if (/\\s/.test(apiKey) || apiKey.includes("curl") || apiKey.includes("-H")) {
+    return NextResponse.json({
+      provider: "StrikerAPI",
+      configured: true,
+      error: "STRIKERAPI_API_KEY must contain only the raw API token, not a curl command or extra text.",
+    }, { status: 400 });
   }
 
   try {
@@ -95,7 +104,7 @@ export async function GET() {
     return NextResponse.json({
       provider: "StrikerAPI",
       configured: true,
-      error: error instanceof Error ? error.message : "Provider request failed",
+      error: "StrikerAPI request failed. Check the API token and provider response in server logs.",
     }, { status: 502 });
   }
 }
