@@ -58,36 +58,32 @@ export default function AnalysisPage(){
   const filteredPlayers=useMemo(()=>data?.squad.filter(p=>[p.name,p.team,p.position].join(" ").toLowerCase().includes(query.trim().toLowerCase()))??[],[data,query]);
 
     return <main className="shell page-shell">
-    <div className="page-heading"><p className="eyebrow">PREMIER LEAGUE · PERFORMANCE DATA</p><h1>Analysis & metrics</h1><p className="muted">Player leaders and club-by-club squad and performance data for the 2026/27 season.</p></div>
     {loading?<div className="panel striker-status">Loading verified season data from StrikerAPI…</div>:error?<div className="notice"><b>StrikerAPI data could not be loaded.</b><p>{error}</p><p className="muted">The API key is kept server-side. Check its value and Production environment in Vercel; do not paste it into this page.</p></div>:!data?<div className="notice">No analytics data returned.</div>:<>
-      <section className="striker-meta panel">
-        <div><span className="eyebrow">DATA SOURCE</span><strong>{data.provider}</strong><small>{data.competition} · Season {data.season}</small></div>
-        <div><span className="eyebrow">DATASET SIZE</span><strong>{data.counts.players??0} players</strong><small>{data.counts.teams??0} team records · {data.counts.standings??0} table rows</small></div>
-        <div><span className="eyebrow">CACHE</span><strong>{data.cacheHours} hours</strong><small>Refresh is cached to protect free credits</small></div>
-        <div><span className="eyebrow">FETCHED</span><strong>{new Date(data.fetchedAt).toLocaleDateString()}</strong><small>{new Date(data.fetchedAt).toLocaleTimeString()}</small></div>
-      </section>
-
       <section className="analysis-section">
-        <div className="page-heading"><p className="eyebrow">PLAYER ANALYTICS</p><h2>Player leaders</h2><p className="muted">League rankings by goals, assists and expected goals.</p></div>
+        <div className="page-heading"><p className="eyebrow">PLAYER ANALYTICS</p><h2>Players</h2><p className="muted">Player rankings and full Premier League player directory.</p></div>
         <div className="striker-leader-grid">
           <LeaderTable title="Top scorers" rows={data.leaders.goals} unit="Goals"/>
           <LeaderTable title="Top assists" rows={data.leaders.assists} unit="Assists"/>
           <LeaderTable title="Expected goals (xG)" rows={data.leaders.xg} unit="xG"/>
         </div>
+        <div className="player-directory-block">
+          <div className="page-heading"><p className="eyebrow">PLAYER DATABASE</p><h2>All players</h2><p className="muted">Search by player, club or position.</p></div>
+        <section className="panel striker-panel">
+          <div className="team-section-heading"><div><p className="eyebrow">PLAYER DATABASE</p><h2>All players</h2></div><span className="muted">{filteredPlayers.length} shown</span></div>
+          <input className="striker-search" type="search" value={query} onChange={e=>setQuery(e.target.value)} placeholder="Search player, club or position…"/>
+          <div className="table-wrap"><table className="table striker-table"><thead><tr><th>Player</th><th>Club</th><th>Position</th><th>No.</th><th>Age</th><th>Apps</th></tr></thead><tbody>
+            {filteredPlayers.slice(0,100).map(p=><tr key={p.player_id}><td><b>{p.name}</b></td><td>{p.team||"—"}</td><td>{p.position||"—"}</td><td>{p.jersey||"—"}</td><td>{p.age??"—"}</td><td>{p.appearances??"—"}</td></tr>)}
+          </tbody></table></div>
+          {filteredPlayers.length>100&&<p className="striker-note">Showing the first 100 players. Refine your search to find a specific player.</p>}
+          <p className="striker-note">{data.notes.squad}</p>
+        </section>
+
+        </div>
       </section>
 
       <section className="analysis-section">
         <div className="page-heading"><p className="eyebrow">CLUB PERFORMANCE</p><h2>Team statistics</h2><p className="muted">Compare all Premier League clubs using performance metrics.</p></div>
-        <section className="panel striker-panel">
-          <div className="striker-controls"><label htmlFor="club-sort">Rank clubs by</label><select id="club-sort" value={teamSort} onChange={e=>setTeamSort(e.target.value as typeof teamSort)}><option value="xg_for">xG created</option><option value="goals_for">Goals scored</option><option value="possession_pct">Possession</option><option value="shots_for">Shots</option></select></div>
-          <div className="table-wrap"><table className="table striker-table"><thead><tr><th>Club</th><th>Played</th><th>Goals for</th><th>Goals against</th><th>xG for</th><th>xG against</th><th>Shots</th><th>Possession</th><th>Pass accuracy</th></tr></thead><tbody>
-            {[...data.teams].sort((a,b)=>(b[teamSort]??-Infinity)-(a[teamSort]??-Infinity)).map(t=><tr key={t.team_id}><td><b>{t.display_name}</b><small className="striker-sub">{t.abbrev}</small></td><td>{t.games}</td><td>{number(t.goals_for)}</td><td>{number(t.goals_against)}</td><td>{number(t.xg_for)}</td><td>{number(t.xg_against)}</td><td>{number(t.shots_for)}</td><td>{t.possession_pct==null?"—":number(t.possession_pct)+"%"}</td><td>{t.pass_accuracy_pct==null?"—":number(t.pass_accuracy_pct)+"%"}</td></tr>)}
-          </tbody></table></div>
-          <p className="striker-note">{data.notes.teamStats}</p>
-        </section>
-      </section>
-
-      <section className="analysis-section">
+        <section className="panel striker-pan">
         <div className="page-heading"><p className="eyebrow">SQUAD DIRECTORY</p><h2>Premier League players</h2><p className="muted">Browse and search the player list independently from team statistics.</p></div>
         <section className="panel striker-panel">
           <div className="team-section-heading"><div><p className="eyebrow">PLAYER DATABASE</p><h2>All players</h2></div><span className="muted">{filteredPlayers.length} shown</span></div>
