@@ -1,9 +1,7 @@
 import type { Metadata } from "next";
 import "./globals.css";
-export const metadata: Metadata = {
-  title: "Premier League Analytics",
-  description: "Premier League team, player and match analytics workspace",
-};
+import SiteNav from "./components/SiteNav";
+export const metadata: Metadata = { title: "Premier League Analytics", description: "Premier League data, standings, fixtures and analysis" };
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  return <html lang="en"><body>{children}</body></html>;
+  return <html lang="en"><body><SiteNav />{children}</body></html>;
 }
