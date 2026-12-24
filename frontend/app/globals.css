@@ -83,3 +83,24 @@
  .club-detail-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
  .club-roster{padding:12px}
 }
+
+
+/* Team goal trends */
+.goal-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:12px 0 16px}
+.goal-summary>.panel{padding:16px;display:flex;flex-direction:column;gap:8px;min-width:0}
+.goal-summary strong{font-family:'Space Grotesk';font-size:22px}
+.goal-panel{margin-top:16px}
+.goal-controls{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:12px 0 16px}
+.goal-controls .striker-search{margin:0;max-width:360px}
+.goal-controls label{display:flex;align-items:center;gap:8px;color:#9eabc5;font-size:12px;white-space:nowrap}
+.goal-controls select{max-width:210px;background:#0b1324;border:1px solid #293650;color:#eef2ff;border-radius:8px;padding:10px;font:inherit}
+.goal-table-wrap{width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch;border:1px solid #293650;border-radius:10px}
+.goal-table{width:100%;min-width:1450px;border-collapse:collapse;font-size:12px}
+.goal-table th{background:#111a2e;color:#9eabc5;text-align:right;font-weight:600;padding:13px 12px;border-bottom:1px solid #293650;white-space:nowrap}
+.goal-table td{text-align:right;padding:14px 12px;border-bottom:1px solid #202a42;white-space:nowrap;font-variant-numeric:tabular-nums}
+.goal-table tr:last-child td{border-bottom:0}
+.goal-table .goal-team{text-align:left;position:sticky;left:0;background:#111a2e;min-width:190px}
+.goal-table td.goal-team small{display:block;color:#8f9ab5;font-size:10px;margin-top:3px}
+.goal-table tbody tr:hover td{background:#17233a}
+.goal-table tbody tr:hover td.goal-team{background:#17233a}
+@media(max-width:600px){.goal-summary{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}.goal-summary>.panel{padding:11px}.goal-summary strong{font-size:16px}.goal-controls{align-items:stretch;flex-direction:column}.goal-controls .striker-search{max-width:none}.goal-controls label{justify-content:space-between}.goal-controls select{max-width:65%}.goal-panel{padding:13px}}
