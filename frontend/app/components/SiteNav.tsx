@@ -5,7 +5,6 @@ const items = [
   ["/standings", "Standings"],
   ["/matches", "Matches"],
   ["/teams", "Teams"],
-  ["/players", "Players"],
   ["/analysis", "Analysis"],
 ];
 
