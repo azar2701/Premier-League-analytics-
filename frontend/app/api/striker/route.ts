@@ -13,7 +13,7 @@ async function striker(tool: string, params: Json) {
     method: "POST",
     headers: {
       "content-type": "application/json",
-      "x-api-key": apiKey,
+      "x-api-key": process.env.STRIKERAPI_API_KEY!.trim(),
     },
     body: JSON.stringify(params),
     next: { revalidate: CACHE_SECONDS },
