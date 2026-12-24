@@ -43,7 +43,7 @@ export async function GET() {
     );
   }
   // Reject pasted curl commands or multiline values before they reach fetch headers.
-  if (/\\s/.test(apiKey) || apiKey.includes("curl") || apiKey.includes("-H")) {
+  if (/\s/.test(apiKey) || apiKey.includes("curl") || apiKey.includes("-H")) {
     return NextResponse.json({
       provider: "StrikerAPI",
       configured: true,
