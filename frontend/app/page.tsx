@@ -61,7 +61,7 @@ export default function Home() {
             "Source: football-data.org · Retrieved " + (data?.fetchedAt ? new Date(data.fetchedAt).toLocaleString() : "")}
         </p>
         {data?.standings?.length ? (
-          <div style={{ overflowX: "auto" }}>
+          <div className="table-wrap">
             <table className="table">
               <thead><tr><th>#</th><th>Club</th><th>P</th><th>W</th><th>D</th><th>L</th><th>GF</th><th>GA</th><th>GD</th><th>Pts</th></tr></thead>
               <tbody>{data.standings.map((row) => (
@@ -79,11 +79,11 @@ export default function Home() {
       <section className="panel section">
         <h2>Fixtures & results</h2>
         {data?.matches?.length ? data.matches.map((match) => (
-          <div className="barrow" key={match.id}>
-            <span>{match.homeTeam.name}</span>
-            <b>{match.score.fullTime.home ?? "–"} : {match.score.fullTime.away ?? "–"}</b>
-            <span>{match.awayTeam.name}</span>
-            <span className="muted">{new Date(match.utcDate).toLocaleDateString()}</span>
+          <div className="barrow fixture-row" key={match.id}>
+            <span className="fixture-home">{match.homeTeam.name}</span>
+            <b className="fixture-score">{match.score.fullTime.home ?? "–"} : {match.score.fullTime.away ?? "–"}</b>
+            <span className="fixture-away">{match.awayTeam.name}</span>
+            <span className="muted fixture-date">{new Date(match.utcDate).toLocaleDateString()}</span>
           </div>
         )) : <p className="muted">Fixtures will appear here after the API token is configured.</p>}
       </section>
