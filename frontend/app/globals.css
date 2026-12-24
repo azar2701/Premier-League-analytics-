@@ -54,3 +54,32 @@
 .striker-note{margin:12px 0 0}
 @media(max-width:850px){.striker-meta{grid-template-columns:repeat(2,minmax(0,1fr))}.striker-leader-grid{grid-template-columns:1fr}}
 @media(max-width:540px){.striker-meta{grid-template-columns:1fr 1fr;padding:14px;gap:12px}.striker-meta strong{font-size:17px}.striker-panel{padding:14px}.striker-controls{align-items:flex-start;flex-direction:column}}
+
+
+/* Unified club and squad explorer */
+.analysis-section{margin-top:30px}
+.analysis-section>.page-heading{padding:10px 0 16px}
+.analysis-section>.page-heading h2{font-family:'Space Grotesk';font-size:clamp(23px,3vw,30px);margin:0 0 7px}
+.club-directory{display:grid;gap:10px}
+.club-directory-card{border:1px solid #293650;border-radius:12px;overflow:hidden;background:#0e1729}
+.club-directory-toggle{width:100%;display:grid;grid-template-columns:minmax(150px,1.2fr) minmax(0,2fr) 28px;gap:14px;align-items:center;text-align:left;padding:16px;background:transparent;color:#eef2ff;border:0;font:inherit;cursor:pointer}
+.club-title{display:flex;flex-direction:column;gap:5px;min-width:0}
+.club-title strong{font-family:'Space Grotesk';font-size:16px}
+.club-title small,.club-metrics small{font-size:11px;color:#8f9ab5}
+.club-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.club-metrics>span{display:flex;flex-direction:column;gap:5px}
+.club-metrics b{font-size:14px;font-weight:600}
+.club-expand{font-size:22px;color:#65e6b4;text-align:center}
+.club-roster{border-top:1px solid #293650;padding:14px 16px 16px}
+.club-detail-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:12px}
+.club-detail-stats span{display:flex;justify-content:space-between;gap:8px;padding:10px;background:#131f34;border-radius:8px;color:#9eabc5;font-size:11px}
+.club-detail-stats b{color:#eef2ff}
+@media(max-width:650px){
+ .club-directory-toggle{grid-template-columns:minmax(0,1fr) 24px;gap:10px;padding:14px}
+ .club-title{grid-column:1;grid-row:1}
+ .club-expand{grid-column:2;grid-row:1}
+ .club-metrics{grid-column:1/-1;grid-row:2;gap:8px;padding-top:10px;border-top:1px solid #26334d}
+ .club-metrics b{font-size:13px}
+ .club-detail-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .club-roster{padding:12px}
+}
